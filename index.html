@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drain Master - 外科ドレーン体系的学習</title>
+<style>
+:root {
+  --primary: #1a5276;
+  --primary-light: #2980b9;
+  --accent: #27ae60;
+  --warning: #f39c12;
+  --danger: #e74c3c;
+  --bg: #f5f7fa;
+  --card-bg: #ffffff;
+  --text: #2c3e50;
+  --text-light: #7f8c8d;
+  --border: #e0e6ed;
+  --sidebar-bg: #1a252f;
+  --sidebar-text: #ecf0f1;
+  --sidebar-hover: #2c3e50;
+  --sidebar-active: #2980b9;
+  --tag-closed: #3498db;
+  --tag-open: #e67e22;
+  --tag-active: #9b59b6;
+  --tag-passive: #1abc9c;
+}
+
+[data-theme="dark"] {
+  --bg: #1a1a2e;
+  --card-bg: #16213e;
+  --text: #e0e0e0;
+  --text-light: #a0a0a0;
+  --border: #2a2a4a;
+  --primary: #4a9eda;
+  --primary-light: #5dade2;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 100;
+  transition: transform 0.3s;
+}
+.sidebar-header {
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-header h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.sidebar-header p {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.5);
+  margin-top: 4px;
+}
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.9rem;
+  gap: 10px;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { background: var(--sidebar-hover); }
+.nav-item.active {
+  background: rgba(41,128,185,0.2);
+  border-left-color: var(--sidebar-active);
+  color: #5dade2;
+}
+.nav-item .icon { font-size: 1.1rem; width: 24px; text-align: center; }
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.theme-toggle {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--sidebar-text);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+/* Mobile menu */
+.menu-btn {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  background: var(--sidebar-bg);
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 99;
+}
+
+/* Main Content */
+.main {
+  margin-left: 260px;
+  flex: 1;
+  padding: 32px;
+  max-width: 1100px;
+}
+.section { display: none; }
+.section.active { display: block; }
+.section-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+.section-subtitle {
+  color: var(--text-light);
+  margin-bottom: 24px;
+  font-size: 0.95rem;
+}
+
+/* Cards */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 12px;
+  color: var(--primary);
+}
+
+/* Tags */
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-right: 6px;
+  margin-bottom: 4px;
+}
+.tag-closed { background: rgba(52,152,219,0.15); color: var(--tag-closed); }
+.tag-open { background: rgba(230,126,34,0.15); color: var(--tag-open); }
+.tag-active { background: rgba(155,89,182,0.15); color: var(--tag-active); }
+.tag-passive { background: rgba(26,188,156,0.15); color: var(--tag-passive); }
+.tag-preventive { background: rgba(39,174,96,0.15); color: var(--accent); }
+.tag-therapeutic { background: rgba(231,76,60,0.15); color: var(--danger); }
+
+/* Classification table */
+.class-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.class-box {
+  background: var(--card-bg);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.class-box h4 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.class-box p, .class-box ul {
+  font-size: 0.88rem;
+  color: var(--text-light);
+  line-height: 1.7;
+}
+.class-box ul { padding-left: 18px; }
+
+/* Drain Catalog */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+.drain-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.drain-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+.drain-card-header {
+  padding: 20px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  color: white;
+}
+.drain-card-header h3 { color: white; font-size: 1.1rem; margin-bottom: 4px; }
+.drain-card-header .drain-en { font-size: 0.8rem; opacity: 0.8; }
+.drain-card-body { padding: 16px 20px; }
+.drain-card-body .tags { margin-bottom: 10px; }
+.drain-card-body .brief { font-size: 0.85rem; color: var(--text-light); line-height: 1.6; }
+
+/* Drain Detail Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 300;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px;
+  overflow-y: auto;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--card-bg);
+  border-radius: 16px;
+  max-width: 700px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+}
+.modal-close {
+  position: sticky;
+  top: 0;
+  float: right;
+  background: rgba(0,0,0,0.3);
+  color: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  cursor: pointer;
+  margin: 12px;
+  z-index: 10;
+}
+.modal-header {
+  padding: 28px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  color: white;
+}
+.modal-header h2 { font-size: 1.4rem; margin-bottom: 4px; }
+.modal-header .drain-en { opacity: 0.8; font-size: 0.9rem; }
+.modal-body { padding: 24px 28px; }
+.modal-body .detail-section { margin-bottom: 20px; }
+.modal-body .detail-section h4 {
+  font-size: 0.95rem;
+  color: var(--primary);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--border);
+}
+.modal-body ul { padding-left: 20px; }
+.modal-body li { margin-bottom: 6px; font-size: 0.9rem; line-height: 1.6; }
+.modal-tabs {
+  display: flex;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 16px;
+}
+.modal-tab {
+  padding: 10px 18px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-light);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color 0.2s;
+}
+.modal-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Alert boxes */
+.alert {
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.alert-normal { background: rgba(39,174,96,0.1); border-left: 4px solid var(--accent); }
+.alert-warning { background: rgba(243,156,18,0.1); border-left: 4px solid var(--warning); }
+.alert-danger { background: rgba(231,76,60,0.1); border-left: 4px solid var(--danger); }
+.alert-info { background: rgba(52,152,219,0.1); border-left: 4px solid var(--primary-light); }
+
+/* Surgery Map */
+.surgery-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.surgery-header {
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #2c3e50, #34495e);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.surgery-header h3 { font-size: 1.05rem; }
+.surgery-header .toggle { font-size: 1.2rem; transition: transform 0.3s; }
+.surgery-header.open .toggle { transform: rotate(180deg); }
+.surgery-body {
+  padding: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s, padding 0.3s;
+}
+.surgery-body.open {
+  padding: 20px;
+  max-height: 2000px;
+}
+.drain-placement {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.drain-placement:last-child { border-bottom: none; }
+.drain-placement .dp-name {
+  font-weight: 600;
+  min-width: 140px;
+  font-size: 0.9rem;
+}
+.drain-placement .dp-detail {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+/* Troubleshooting */
+.trouble-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.trouble-card h4 {
+  font-size: 1rem;
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+.flow-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.flow-step .step-num {
+  background: var(--primary);
+  color: white;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.call-criteria {
+  background: rgba(231,76,60,0.08);
+  border: 2px solid var(--danger);
+  border-radius: 12px;
+  padding: 20px;
+}
+.call-criteria h4 { color: var(--danger); }
+
+/* Quiz */
+.quiz-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.quiz-card .q-num {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary-light);
+  margin-bottom: 8px;
+}
+.quiz-card .q-text {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-option {
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: border-color 0.2s, background 0.2s;
+}
+.quiz-option:hover { border-color: var(--primary-light); background: rgba(41,128,185,0.05); }
+.quiz-option.correct {
+  border-color: var(--accent);
+  background: rgba(39,174,96,0.1);
+}
+.quiz-option.incorrect {
+  border-color: var(--danger);
+  background: rgba(231,76,60,0.1);
+}
+.quiz-option.disabled { pointer-events: none; }
+.quiz-explanation {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: rgba(52,152,219,0.08);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  display: none;
+}
+.quiz-score {
+  text-align: center;
+  padding: 24px;
+  font-size: 1.1rem;
+}
+.quiz-score .score-num { font-size: 2.5rem; font-weight: 700; color: var(--primary); }
+.quiz-btn {
+  display: inline-block;
+  padding: 10px 24px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  margin-top: 12px;
+}
+.quiz-btn:hover { background: var(--primary-light); }
+
+/* Purpose cards */
+.purpose-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.purpose-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  text-align: center;
+}
+.purpose-card .p-icon { font-size: 2rem; margin-bottom: 8px; }
+.purpose-card h4 { font-size: 0.95rem; margin-bottom: 6px; }
+.purpose-card p { font-size: 0.82rem; color: var(--text-light); line-height: 1.5; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .menu-btn { display: block; }
+  .overlay.active { display: block; }
+  .main { margin-left: 0; padding: 60px 16px 24px; }
+  .class-grid { grid-template-columns: 1fr; }
+  .catalog-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<button class="menu-btn" onclick="toggleSidebar()">&#9776;</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h1>Drain Master</h1>
+    <p>外科ドレーン体系的学習</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="showSection('basics', this)">
+      <span class="icon">&#128218;</span> 基礎知識
+    </div>
+    <div class="nav-item" onclick="showSection('catalog', this)">
+      <span class="icon">&#128203;</span> ドレーンカタログ
+    </div>
+    <div class="nav-item" onclick="showSection('surgery', this)">
+      <span class="icon">&#129657;</span> 術式別配置マップ
+    </div>
+    <div class="nav-item" onclick="showSection('trouble', this)">
+      <span class="icon">&#9888;</span> トラブルシューティング
+    </div>
+    <div class="nav-item" onclick="showSection('quiz', this)">
+      <span class="icon">&#10004;</span> クイズ
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <span style="font-size:0.75rem;opacity:0.6">for Surgical Residents</span>
+    <button class="theme-toggle" onclick="toggleTheme()">Dark/Light</button>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- ===== SECTION 1: 基礎知識 ===== -->
+<div class="section active" id="sec-basics">
+  <h2 class="section-title">ドレーンの基礎知識</h2>
+  <p class="section-subtitle">外科ドレーンの目的・分類・基本原則を体系的に学ぶ</p>
+
+  <div class="card">
+    <h3>ドレーンの4つの目的</h3>
+    <div class="purpose-grid">
+      <div class="purpose-card">
+        <div class="p-icon">&#128167;</div>
+        <h4>排液（Drainage）</h4>
+        <p>術後の血液・浸出液・リンパ液を体外に誘導し、感染・膿瘍形成を予防する</p>
+      </div>
+      <div class="purpose-card">
+        <div class="p-icon">&#128168;</div>
+        <h4>減圧（Decompression）</h4>
+        <p>消化管内圧の軽減、胸腔内陰圧の維持などで臓器の安静を保つ</p>
+      </div>
+      <div class="purpose-card">
+        <div class="p-icon">&#128065;</div>
+        <h4>情報（Information）</h4>
+        <p>排液の性状・量から術後合併症（出血・縫合不全・膵液瘻等）を早期に察知する</p>
+      </div>
+      <div class="purpose-card">
+        <div class="p-icon">&#128137;</div>
+        <h4>予防（Prophylaxis）</h4>
+        <p>死腔の閉鎖、感染巣へのルート確保、胆汁外瘻による減黄など</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>ドレーンの分類体系</h3>
+    <div class="class-grid">
+      <div class="class-box" style="border-color: var(--tag-closed);">
+        <h4><span class="tag tag-closed">閉鎖式</span> Closed Drainage</h4>
+        <p>ドレーンが外界と直接交通しない。感染リスクが低い。</p>
+        <ul>
+          <li>JPドレーン / Blakeドレーン</li>
+          <li>胸腔ドレーン（水封）</li>
+          <li>SBバッグ</li>
+        </ul>
+      </div>
+      <div class="class-box" style="border-color: var(--tag-open);">
+        <h4><span class="tag tag-open">開放式</span> Open Drainage</h4>
+        <p>ドレーン先端が大気に開放。逆行性感染のリスクあり。短期間使用が原則。</p>
+        <ul>
+          <li>ペンローズドレーン</li>
+          <li>ガーゼドレーン</li>
+          <li>シガレットドレーン</li>
+        </ul>
+      </div>
+      <div class="class-box" style="border-color: var(--tag-active);">
+        <h4><span class="tag tag-active">能動的</span> Active Drainage</h4>
+        <p>陰圧をかけて排液を吸引する。効率的に排液できるが、組織吸着に注意。</p>
+        <ul>
+          <li>JPドレーン（バルブ吸引）</li>
+          <li>低圧持続吸引</li>
+          <li>胸腔ドレーン（吸引付き）</li>
+        </ul>
+      </div>
+      <div class="class-box" style="border-color: var(--tag-passive);">
+        <h4><span class="tag tag-passive">受動的</span> Passive Drainage</h4>
+        <p>重力・毛細管現象で排液。組織への侵襲が少ない。</p>
+        <ul>
+          <li>ペンローズドレーン</li>
+          <li>経鼻胃管（自然排液）</li>
+          <li>Cチューブ（自然落下）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>ドレーン管理の基本原則</h3>
+    <div class="alert alert-info">
+      <span>&#128161;</span>
+      <div><strong>「不要になったドレーンは速やかに抜去する」</strong> が大原則。ドレーン留置自体が感染源となりうるため、目的を達したら早期抜去を検討する。</div>
+    </div>
+    <ul style="padding-left:20px; line-height:2;">
+      <li><strong>固定:</strong> 皮膚縫合固定 + テープ固定の二重固定。ルートに余裕を持たせる</li>
+      <li><strong>観察:</strong> 排液の量・性状・色調を各勤務帯で記録。急激な変化は上級医に報告</li>
+      <li><strong>ミルキング:</strong> 閉塞予防に定期的に実施（JPドレーンなど）。過度な陰圧に注意</li>
+      <li><strong>排液バッグ:</strong> ドレーン挿入部より低い位置に保つ（逆流防止）</li>
+      <li><strong>清潔操作:</strong> 挿入部のガーゼ交換時は無菌操作を遵守</li>
+      <li><strong>記録:</strong> 1日排液量をin-outバランスに反映。排液性状の変化は経時記録</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== SECTION 2: ドレーンカタログ ===== -->
+<div class="section" id="sec-catalog">
+  <h2 class="section-title">ドレーンカタログ</h2>
+  <p class="section-subtitle">主要ドレーン9種の特徴・適応・管理をカード形式で一覧</p>
+  <div class="catalog-grid" id="catalogGrid"></div>
+</div>
+
+<!-- ===== SECTION 3: 術式別配置マップ ===== -->
+<div class="section" id="sec-surgery">
+  <h2 class="section-title">術式別ドレーン配置マップ</h2>
+  <p class="section-subtitle">代表的な消化器外科手術におけるドレーンの種類・位置・本数</p>
+  <div id="surgeryList"></div>
+</div>
+
+<!-- ===== SECTION 4: トラブルシューティング ===== -->
+<div class="section" id="sec-trouble">
+  <h2 class="section-title">トラブルシューティング</h2>
+  <p class="section-subtitle">排液異常・ドレーントラブルへの対応フローとコール基準</p>
+
+  <div class="trouble-card">
+    <h4>&#128308; 排液量の異常</h4>
+    <div class="alert alert-danger">
+      <span>&#9888;</span>
+      <div>
+        <strong>術後出血を疑う場合:</strong> 100mL/h以上の血性排液が持続 → バイタルサイン確認 → 上級医コール → 輸液負荷・輸血準備 → 再手術の可能性
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <strong>排液量の目安（腹腔ドレーン）:</strong>
+      <table style="width:100%; margin-top:8px; border-collapse:collapse; font-size:0.88rem;">
+        <tr style="background:rgba(39,174,96,0.1);">
+          <td style="padding:8px; border:1px solid var(--border);"><strong>正常</strong></td>
+          <td style="padding:8px; border:1px solid var(--border);">術直後: 100-200mL/日 → 漸減し50mL/日以下</td>
+        </tr>
+        <tr style="background:rgba(243,156,18,0.1);">
+          <td style="padding:8px; border:1px solid var(--border);"><strong>注意</strong></td>
+          <td style="padding:8px; border:1px solid var(--border);">200mL/日以上が持続、または減少後に再増加</td>
+        </tr>
+        <tr style="background:rgba(231,76,60,0.1);">
+          <td style="padding:8px; border:1px solid var(--border);"><strong>危険</strong></td>
+          <td style="padding:8px; border:1px solid var(--border);">100mL/h以上の持続、突然の大量排液</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="trouble-card">
+    <h4>&#128312; 排液性状の異常</h4>
+    <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+      <tr>
+        <th style="padding:10px; border:1px solid var(--border); background:var(--primary); color:white; text-align:left;">性状</th>
+        <th style="padding:10px; border:1px solid var(--border); background:var(--primary); color:white; text-align:left;">疑う病態</th>
+        <th style="padding:10px; border:1px solid var(--border); background:var(--primary); color:white; text-align:left;">対応</th>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid var(--border);">鮮血〜暗赤色</td>
+        <td style="padding:10px; border:1px solid var(--border);">術後出血</td>
+        <td style="padding:10px; border:1px solid var(--border);">量・バイタル確認、上級医報告</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid var(--border);">混濁・膿性</td>
+        <td style="padding:10px; border:1px solid var(--border);">腹腔内感染・膿瘍</td>
+        <td style="padding:10px; border:1px solid var(--border);">培養提出、抗菌薬検討、CT検討</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid var(--border);">胆汁様（黄緑色）</td>
+        <td style="padding:10px; border:1px solid var(--border);">胆汁漏</td>
+        <td style="padding:10px; border:1px solid var(--border);">排液ビリルビン測定、ERBD検討</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid var(--border);">白濁・乳糜様</td>
+        <td style="padding:10px; border:1px solid var(--border);">乳糜漏・膵液瘻</td>
+        <td style="padding:10px; border:1px solid var(--border);">TG/Amy測定、食事制限、オクトレオチド検討</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid var(--border);">腸内容物様</td>
+        <td style="padding:10px; border:1px solid var(--border);">縫合不全</td>
+        <td style="padding:10px; border:1px solid var(--border);">絶食・輸液、CT、ドレナージ追加検討</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="trouble-card">
+    <h4>&#128295; ドレーン閉塞時の対応</h4>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <span class="step-num">1</span>
+        <span>ドレーンの屈曲・圧迫がないか確認（体位変換で改善するか）</span>
+      </div>
+      <div class="flow-step">
+        <span class="step-num">2</span>
+        <span>ミルキングを試みる（JPドレーン：チューブを指で挟んで遠位から近位へしごく）</span>
+      </div>
+      <div class="flow-step">
+        <span class="step-num">3</span>
+        <span>生理食塩水によるフラッシュ（5-10mL、無菌操作で。抵抗が強い場合は中止）</span>
+      </div>
+      <div class="flow-step">
+        <span class="step-num">4</span>
+        <span>上記で改善しない場合 → 上級医に報告。CT検査で液貯留の確認を検討</span>
+      </div>
+      <div class="flow-step">
+        <span class="step-num">5</span>
+        <span>必要に応じてドレーン入れ替え or 追加ドレナージ（エコーガイド下穿刺等）</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="trouble-card">
+    <h4>&#9888; 事故抜去時の対応</h4>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <span class="step-num">1</span>
+        <span>挿入部をガーゼで圧迫・被覆（清潔操作）</span>
+      </div>
+      <div class="flow-step">
+        <span class="step-num">2</span>
+        <span>バイタルサイン確認、患者の状態評価</span>
+      </div>
+      <div class="flow-step">
+        <span class="step-num">3</span>
+        <span>上級医に速やかに報告（ドレーンの種類・留置日数・最終排液量を伝える）</span>
+      </div>
+      <div class="flow-step">
+        <span class="step-num">4</span>
+        <span>再挿入の要否を判断（術後日数・排液量・画像所見を総合的に）</span>
+      </div>
+      <div class="flow-step">
+        <span class="step-num">5</span>
+        <span>インシデントレポート提出。再発防止策を検討</span>
+      </div>
+    </div>
+    <div class="alert alert-warning" style="margin-top:12px;">
+      <span>&#128161;</span>
+      <div><strong>予防策:</strong> 二重固定（縫合+テープ）、ルートにたるみ確保、体動時にドレーンを巻き込まないよう患者教育</div>
+    </div>
+  </div>
+
+  <div class="call-criteria">
+    <h4>&#128222; ドレーン関連コール基準</h4>
+    <ul style="padding-left:20px; margin-top:8px; line-height:2; font-size:0.9rem;">
+      <li>100mL/h以上の血性排液が持続</li>
+      <li>排液性状の急激な変化（胆汁様・膿性・腸内容物様の出現）</li>
+      <li>事故抜去（術後早期・重要ドレーン）</li>
+      <li>ドレーン閉塞がミルキングで改善しない</li>
+      <li>挿入部からの異常な排液漏れ・皮下気腫</li>
+      <li>胸腔ドレーンのエアリーク持続・呼吸苦出現</li>
+      <li>排液量が減少後に再増加（縫合不全の示唆）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== SECTION 5: クイズ ===== -->
+<div class="section" id="sec-quiz">
+  <h2 class="section-title">理解度チェッククイズ</h2>
+  <p class="section-subtitle">全15問のクイズで知識を確認しよう</p>
+  <div id="quizContainer"></div>
+  <div id="quizResult" style="display:none;">
+    <div class="quiz-score">
+      <p>スコア</p>
+      <div class="score-num" id="scoreNum">0/15</div>
+      <p style="margin-top:8px; color:var(--text-light);" id="scoreMsg"></p>
+      <button class="quiz-btn" onclick="resetQuiz()">もう一度挑戦</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+// ===== DATA =====
+const drains = [
+  {
+    name: "JPドレーン",
+    en: "Jackson-Pratt Drain",
+    tags: ["closed", "active"],
+    brief: "最も汎用的な閉鎖式吸引ドレーン。バルブ（グレネード）の陰圧で排液を回収する。",
+    indication: [
+      "腹腔内手術後（胃切除・大腸切除・肝切除など）",
+      "甲状腺・頸部手術後",
+      "乳房手術後",
+      "体表の広範囲手術後（死腔閉鎖）"
+    ],
+    normal: "術直後: 淡血性〜漿液性、100-200mL/日 → POD3-5で漸減し50mL/日以下",
+    abnormal: [
+      "鮮血100mL/h以上 → 術後出血",
+      "胆汁様排液 → 胆汁漏",
+      "混濁・膿性 → 感染",
+      "排液Amy高値 → 膵液瘻"
+    ],
+    fixation: "皮膚縫合固定（2-0ナイロン等）+ テープ固定。チューブにたるみを持たせる。",
+    management: [
+      "バルブを潰して陰圧を維持（定期的に確認）",
+      "排液量・性状を各勤務帯で記録",
+      "ミルキングで閉塞予防（チューブを挟んで遠位→近位へしごく）",
+      "バッグが2/3以上になったら排液（量を記録後に廃棄）"
+    ],
+    removal: [
+      "排液量 50mL/日以下（施設により30mL/日以下）",
+      "排液が漿液性で混濁なし",
+      "術後合併症の徴候なし",
+      "通常POD3-7で抜去を検討"
+    ]
+  },
+  {
+    name: "Blakeドレーン",
+    en: "Blake Drain (Channel Drain)",
+    tags: ["closed", "active"],
+    brief: "チャンネル型のシリコンドレーン。JPと同様の閉鎖式吸引だが、溝構造により組織吸着しにくい。",
+    indication: [
+      "膵頭十二指腸切除術後",
+      "肝切除術後",
+      "腹腔内の長期留置が必要な場合",
+      "組織が脆弱な領域（膵臓周囲など）"
+    ],
+    normal: "淡血性〜漿液性。膵臓周囲では少量の膵液混入もありうる。",
+    abnormal: [
+      "排液Amy高値（血清値の3倍以上） → 膵液瘻（ISGPS分類で評価）",
+      "胆汁様 → 胆汁漏",
+      "大量血性 → 術後出血（仮性動脈瘤破裂に注意）"
+    ],
+    fixation: "皮膚縫合固定。チャンネル構造のため、ねじれに注意して固定。",
+    management: [
+      "JPドレーンと同様にバルブ陰圧管理",
+      "チャンネルの向きに注意（溝が排液面に向くように）",
+      "PD術後は排液Amyを定期測定（POD1, 3, 5等）"
+    ],
+    removal: [
+      "排液量減少 + 排液Amy正常化",
+      "PD術後: 排液Amy < 血清Amy × 3 が目安",
+      "膵液瘻がなければPOD5-7で抜去検討"
+    ]
+  },
+  {
+    name: "ペンローズドレーン",
+    en: "Penrose Drain",
+    tags: ["open", "passive"],
+    brief: "ゴム製の薄い管状ドレーン。毛細管現象と重力で排液。開放式のため短期間使用が原則。",
+    indication: [
+      "皮下膿瘍の切開排膿後",
+      "肛門周囲膿瘍ドレナージ",
+      "虫垂切除術後（汚染手術時）",
+      "表層の死腔ドレナージ"
+    ],
+    normal: "少量の漿液性〜淡血性排液。ガーゼに吸収される程度。",
+    abnormal: [
+      "膿性排液の持続 → 感染コントロール不良",
+      "大量の血性排液 → 出血源の検索が必要"
+    ],
+    fixation: "安全ピンで皮膚外に固定（体内迷入防止）。または皮膚縫合固定。",
+    management: [
+      "挿入部周囲のガーゼ交換（1日1-2回、無菌操作）",
+      "排液量の推定（ガーゼの汚染程度で評価）",
+      "段階的に引き抜き（shortening）：1-2cm/日ずつ短縮",
+      "開放式のため逆行性感染に注意"
+    ],
+    removal: [
+      "排液が減少し膿瘍腔が縮小",
+      "段階的短縮後に抜去",
+      "長期留置は避ける（3-7日が目安）"
+    ]
+  },
+  {
+    name: "胸腔ドレーン",
+    en: "Chest Tube / Trocar Catheter",
+    tags: ["closed", "active"],
+    brief: "胸腔内の空気・液体を排出し、肺の再膨張を促す。水封（ウォーターシール）が基本。",
+    indication: [
+      "気胸（自然気胸・外傷性気胸）",
+      "血胸・血気胸",
+      "胸水貯留（大量・難治性）",
+      "食道手術・肺手術後",
+      "膿胸のドレナージ"
+    ],
+    normal: "呼吸性変動（+）、エアリーク（-）。血性→漿液性に変化。200mL/日以下に漸減。",
+    abnormal: [
+      "持続的エアリーク → 肺瘻の遷延、チューブ接続部の緩み",
+      "200mL/h以上の血性排液 → 開胸止血術の適応を検討",
+      "排液の突然の停止 → 閉塞 or 屈曲の確認"
+    ],
+    fixation: "太い縫合糸（1-0シルク等）でマットレス縫合固定。テープで追加固定。",
+    management: [
+      "水封ボトルの水面レベルを確認（呼吸性変動があるか）",
+      "吸引圧の確認（通常 -10〜-20cmH2O）",
+      "エアリークの有無を各勤務帯で確認",
+      "チューブの屈曲・閉塞がないか確認",
+      "ミルキングは原則不要（大量凝血塊がある場合のみ慎重に）",
+      "移動時はウォーターシールにしてクランプしない（緊張性気胸のリスク）"
+    ],
+    removal: [
+      "エアリーク消失（24時間以上）",
+      "排液量 200mL/日以下（施設により150mL/日以下）",
+      "レントゲンで肺の十分な膨張を確認",
+      "クランプテスト（4-6時間クランプ後のXp確認）の施設もあり",
+      "抜去時は深吸気位で息止め中に素早く抜去、バセリンガーゼで被覆"
+    ]
+  },
+  {
+    name: "経鼻胃管",
+    en: "Nasogastric Tube (NG tube)",
+    tags: ["open", "passive"],
+    brief: "鼻腔から胃内に留置。胃内容物の吸引・減圧を目的とする。ERASでは術後のルーチン留置は推奨されない。",
+    indication: [
+      "上部消化管手術後の減圧（全胃切除など）",
+      "イレウスの保存的治療（胃内減圧）",
+      "誤嚥予防（意識障害患者）",
+      "経管栄養ルート（短期間）",
+      "上部消化管出血時の胃洗浄"
+    ],
+    normal: "胃液（無色〜淡黄色）、100-500mL/日。食事開始前は少量であることが望ましい。",
+    abnormal: [
+      "コーヒー残渣様 → 上部消化管出血",
+      "胆汁様（大量の緑色） → 十二指腸内容物の逆流",
+      "1000mL/日以上 → 通過障害の持続"
+    ],
+    fixation: "鼻翼にテープ固定。皮膚保護剤を貼布してからテープを貼ると剥がれにくい。",
+    management: [
+      "自然排液 or 間欠的吸引（低圧持続吸引は粘膜損傷のリスク）",
+      "チューブの位置確認（気泡音の聴取、排液のpH確認）",
+      "鼻腔粘膜の圧迫壊死予防（テープの貼り替え、鼻翼の観察）",
+      "口腔ケアの実施（口渇・口内炎の予防）",
+      "排液量を記録しin-outバランスに反映"
+    ],
+    removal: [
+      "排液量 200-300mL/日以下に減少",
+      "腸蠕動音の回復、排ガス・排便の確認",
+      "ERAS: 可能な限り早期抜去（POD0-1）を検討",
+      "抜去前にクランプテスト（4-6時間）を行う施設もあり"
+    ]
+  },
+  {
+    name: "イレウス管",
+    en: "Long Intestinal Tube (Miller-Abbott / Dennis tube)",
+    tags: ["closed", "active"],
+    brief: "小腸の減圧を目的とした長いチューブ。先端バルーンで蠕動に乗せて進める。",
+    indication: [
+      "癒着性イレウスの保存的治療",
+      "術後早期のイレウス（保存的に改善が見込める場合）",
+      "大腸イレウスの一時的減圧（経肛門的に留置する場合もあり）"
+    ],
+    normal: "黄色〜緑色の腸液。数百mL/日〜1000mL/日程度。通過障害の改善に伴い減少。",
+    abnormal: [
+      "血性排液 → 腸管壊死・絞扼の可能性（緊急手術を検討）",
+      "糞臭 → 下部腸管の高度閉塞",
+      "排液量が減少しないまま腹部膨満持続 → 保存的治療の限界"
+    ],
+    fixation: "鼻翼にテープ固定。チューブのマーキングで先端位置を確認（毎日）。",
+    management: [
+      "先端の進行状況をXpで定期確認（1日1回程度）",
+      "排液量を記録し、輸液で補正（電解質異常に注意: 特にK, Cl）",
+      "チューブの自然進行を促す（無理に押し込まない）",
+      "水溶性造影剤（ガストログラフィン）注入で通過評価",
+      "48-72時間で改善なければ手術適応を検討"
+    ],
+    removal: [
+      "排液量減少 + 腸蠕動回復 + 排ガスあり",
+      "造影で通過確認後、段階的に引き抜き",
+      "1日20-30cmずつ引き抜くのが一般的"
+    ]
+  },
+  {
+    name: "胆管ドレーン",
+    en: "Biliary Drain (PTBD / ENBD / C-tube)",
+    tags: ["closed", "passive"],
+    brief: "胆道系の減圧・胆汁外瘻を目的とする。経皮経肝（PTBD）、経内視鏡（ENBD）、術中留置（Cチューブ）の3種。",
+    indication: [
+      "PTBD: 閉塞性黄疸の減黄（悪性胆道閉塞、胆管炎）",
+      "ENBD: ERCP後の胆管ドレナージ、胆管炎",
+      "Cチューブ: 総胆管切開後のドレナージ（胆管切石術後など）"
+    ],
+    normal: "金色〜黄褐色の透明な胆汁。PTBD: 300-600mL/日。ENBD/Cチューブ: 200-400mL/日。",
+    abnormal: [
+      "血性排液 → 胆道出血（hemobilia）",
+      "混濁・泥状 → 胆管炎の増悪、チューブ閉塞",
+      "排液量の急減 → チューブ逸脱 or 閉塞",
+      "排液量の急増 → 乳頭部浮腫や狭窄の改善"
+    ],
+    fixation: "PTBD: 皮膚縫合固定 + ループ固定。ENBD: 鼻翼にテープ固定。Cチューブ: 腹壁に縫合固定。",
+    management: [
+      "排液量・性状の記録（胆汁排泄能の指標）",
+      "チューブの屈曲・閉塞がないか確認",
+      "PTBD: 挿入部の発赤・浸出液・胆汁漏れの観察",
+      "ENBD: 鼻腔粘膜の圧迫壊死予防",
+      "胆汁喪失による電解質異常に注意（特にNa, Cl）",
+      "必要に応じて胆汁の経口還元（リサイクル）"
+    ],
+    removal: [
+      "PTBD: 黄疸改善後にクランプテスト → 問題なければ抜去 or 内瘻化",
+      "ENBD: 胆管炎改善後に抜去。ステント留置に切り替えることが多い",
+      "Cチューブ: 術後2週間程度で胆道造影 → 残石なし・胆汁流出良好なら抜去"
+    ]
+  },
+  {
+    name: "膵管ステント",
+    en: "Pancreatic Duct Stent",
+    tags: ["closed", "passive"],
+    brief: "膵管内に留置するステント。ERCP後の膵炎予防や膵管狭窄の治療目的。外科的には膵腸吻合の保護目的で使用。",
+    indication: [
+      "ERCP後膵炎の予防（ハイリスク症例）",
+      "膵管狭窄の治療",
+      "PD後の膵腸吻合保護（ロストステント）",
+      "膵液瘻の治療"
+    ],
+    normal: "外瘻型: 少量の透明〜やや混濁した膵液。ロストステント: 排液は消化管内に排出。",
+    abnormal: [
+      "ステント逸脱 → Xpで位置確認",
+      "ステント閉塞 → 膵炎症状の再燃",
+      "外瘻型で排液Amyの高値持続 → 膵液瘻の遷延"
+    ],
+    fixation: "外瘻型: 鼻翼 or 腹壁に固定。ロストステント: 自然脱落を待つ。",
+    management: [
+      "外瘻型: 排液量・性状の記録、排液Amy測定",
+      "ロストステント: 位置のXp確認",
+      "ステント関連の膵炎症状（腹痛・Amy上昇）の監視"
+    ],
+    removal: [
+      "外瘻型: 膵液瘻改善後に抜去",
+      "内視鏡的ステント: 2-4週間後に内視鏡的に回収",
+      "ロストステント: 自然脱落を確認（便中排出）"
+    ]
+  },
+  {
+    name: "尿道カテーテル",
+    en: "Urethral (Foley) Catheter",
+    tags: ["closed", "passive"],
+    brief: "膀胱内に留置し尿量モニタリング。術中・術後の尿量管理、尿道損傷リスクがある手術での膀胱同定にも使用。",
+    indication: [
+      "全身麻酔手術中の尿量モニタリング",
+      "術後の厳密なin-outバランス管理",
+      "骨盤内手術（直腸切除、腎移植等）での膀胱同定",
+      "尿閉の治療",
+      "重症患者の尿量モニタリング"
+    ],
+    normal: "透明〜淡黄色の尿。0.5-1.0mL/kg/h以上を維持。",
+    abnormal: [
+      "血尿 → 膀胱損傷・尿道損傷・凝血塊による閉塞",
+      "尿量 < 0.5mL/kg/h → 腎前性（脱水・出血）、腎性、腎後性の鑑別",
+      "混濁・膿尿 → CAUTI（カテーテル関連尿路感染症）"
+    ],
+    fixation: "バルーン（10mL蒸留水）で膀胱内固定。大腿内側にテープ固定（牽引予防）。",
+    management: [
+      "尿量を1時間ごと or 各勤務帯で記録",
+      "バッグは膀胱より低い位置に保つ（逆流防止）",
+      "カテーテルと蓄尿バッグの接続部を外さない（感染予防）",
+      "陰部洗浄を定期的に実施",
+      "CAUTI予防: 不要になったら可能な限り早期に抜去"
+    ],
+    removal: [
+      "術後可能な限り早期に抜去（ERAS: POD0-1を推奨）",
+      "骨盤内手術後: POD3-5が一般的",
+      "腎移植後: POD5-7（移植尿管吻合の安静目的）",
+      "抜去後の自排尿・残尿量を確認"
+    ]
+  }
+];
+
+const surgeries = [
+  {
+    name: "幽門側胃切除術（DG）",
+    drains: [
+      { name: "JPドレーン", detail: "ウィンスロー孔付近に1本留置。十二指腸断端の縫合不全モニタリングが主目的。施設によりドレーンなし（ERAS対応）も増加。" },
+      { name: "経鼻胃管", detail: "ERAS準拠の場合はルーチン留置しない。残胃拡張リスクがある場合は留置を検討。" }
+    ]
+  },
+  {
+    name: "噴門側胃切除術 / 胃全摘術（PG / TG）",
+    drains: [
+      { name: "JPドレーン", detail: "左横隔膜下（食道空腸吻合部付近）に1本。縫合不全の早期発見が最重要。" },
+      { name: "経鼻胃管", detail: "胃全摘では吻合部の減圧目的に留置することが多い。POD1-2で抜去を検討。" }
+    ]
+  },
+  {
+    name: "右半結腸切除術",
+    drains: [
+      { name: "JPドレーン", detail: "吻合部近傍に1本。回結腸吻合は縫合不全リスクが比較的低いため、ドレーンなしの施設も多い。" }
+    ]
+  },
+  {
+    name: "低位前方切除術（LAR）",
+    drains: [
+      { name: "JPドレーン", detail: "骨盤底（吻合部前面・ダグラス窩）に1本。縫合不全は5-10%と高頻度であり、モニタリングとドレナージの両方の役割を担う。" },
+      { name: "経肛門ドレーン", detail: "吻合部より口側に留置。吻合部内圧の軽減・縫合不全の減圧目的。POD3-5で抜去。" },
+      { name: "尿道カテーテル", detail: "骨盤内操作に伴う排尿障害リスクがあるため、POD3-5まで留置。" }
+    ]
+  },
+  {
+    name: "肝切除術",
+    drains: [
+      { name: "JPドレーン / Blakeドレーン", detail: "肝離断面付近に1-2本。胆汁漏・術後出血のモニタリング。排液Bil値を測定。" },
+      { name: "腹腔ドレーン", detail: "右横隔膜下 or モリソン窩に留置。大量の腹水がある場合は持続排液。" }
+    ]
+  },
+  {
+    name: "膵頭十二指腸切除術（PD）",
+    drains: [
+      { name: "Blakeドレーン", detail: "膵空腸吻合部付近（膵臓断端前面）に1本。膵液瘻の早期発見が最重要。排液Amy測定必須。" },
+      { name: "JPドレーン", detail: "胆管空腸吻合部付近 + ウィンスロー孔付近に1-2本。胆汁漏のモニタリング。" },
+      { name: "膵管ステント", detail: "膵空腸吻合保護目的にロストステントを留置する施設もある。" },
+      { name: "経鼻胃管", detail: "胃空腸吻合部の減圧目的。DGE（遅延性胃排出障害）発生時は再留置も検討。" },
+      { name: "胆管ドレーン（Cチューブ）", detail: "胆管空腸吻合にステントとして留置する場合あり。" }
+    ]
+  },
+  {
+    name: "胆嚢摘出術（腹腔鏡下）",
+    drains: [
+      { name: "JPドレーン", detail: "ルーチン留置は推奨されない。胆嚢床からのoozing持続、胆管損傷リスク時に留置を検討。" }
+    ]
+  },
+  {
+    name: "腎移植",
+    drains: [
+      { name: "JPドレーン", detail: "後腹膜腔（移植腎周囲）に1本。リンパ漏・術後出血のモニタリング。排液Creを測定し尿漏を除外。" },
+      { name: "尿道カテーテル", detail: "膀胱尿管吻合の保護目的にPOD5-7まで留置。抜去前に膀胱造影を行う施設もあり。" },
+      { name: "尿管ステント（DJ）", detail: "膀胱尿管新吻合部の保護。術後4-6週で膀胱鏡下に抜去。" }
+    ]
+  }
+];
+
+const quizData = [
+  {
+    q: "閉鎖式ドレーンの最大の利点はどれか？",
+    options: ["排液の吸引効率が高い", "逆行性感染のリスクが低い", "抜去が容易である", "長期留置に適している"],
+    answer: 1,
+    explanation: "閉鎖式ドレーンは外界と直接交通しないため、開放式と比較して逆行性感染のリスクが著しく低い。これが閉鎖式ドレーンの最大の利点である。"
+  },
+  {
+    q: "JPドレーンのバルブ（グレネード）の役割として正しいのはどれか？",
+    options: ["排液の逆流防止", "排液量の計測", "陰圧による吸引", "チューブの固定"],
+    answer: 2,
+    explanation: "JPドレーンのバルブ（グレネード型リザーバー）は、潰すことで陰圧を生じさせ、能動的に排液を吸引する役割を持つ。"
+  },
+  {
+    q: "ペンローズドレーンの固定に安全ピンを使用する目的は？",
+    options: ["排液量の調節", "チューブの屈曲防止", "体内迷入の防止", "ガーゼの固定"],
+    answer: 2,
+    explanation: "ペンローズドレーンは軟らかく細いため、安全ピンで体外部分を固定し、ドレーンが完全に体内に迷入するのを防止する。"
+  },
+  {
+    q: "胸腔ドレーンで「エアリーク」が持続する場合、最も考えるべきことは？",
+    options: ["排液バッグの交換時期", "肺瘻の遷延またはチューブ接続部の緩み", "ドレーンの抜去時期", "吸引圧の上昇"],
+    answer: 1,
+    explanation: "エアリークの持続は、肺瘻（肺からの空気漏れ）が閉鎖していないか、ドレーン接続部の緩み・亀裂を意味する。まず接続部を確認し、問題なければ肺瘻の遷延と判断する。"
+  },
+  {
+    q: "膵頭十二指腸切除術（PD）後にドレーン排液で最も注意すべき検査値は？",
+    options: ["排液中のビリルビン値", "排液中のアミラーゼ値", "排液中のクレアチニン値", "排液中のLDH値"],
+    answer: 1,
+    explanation: "PD後最も警戒すべき合併症は膵液瘻であり、排液中アミラーゼ値（血清値の3倍以上で膵液瘻と定義: ISGPS）が最重要指標である。"
+  },
+  {
+    q: "ERAS（術後回復強化プログラム）における経鼻胃管の方針は？",
+    options: ["全例に術後3日間留置", "ルーチン留置は推奨しない", "全例に術後7日間留置", "術中のみ使用し術後すぐ抜去"],
+    answer: 1,
+    explanation: "ERASプロトコルでは、経鼻胃管のルーチン留置は推奨されない。必要な場合でもPOD0-1での早期抜去を推奨している。"
+  },
+  {
+    q: "腹腔ドレーンから100mL/h以上の血性排液が持続する場合、最初に行うべきことは？",
+    options: ["ドレーンの抜去", "バイタルサインの確認と上級医への報告", "排液の培養提出", "ミルキングの実施"],
+    answer: 1,
+    explanation: "大量の血性排液は術後出血を強く示唆する。まずバイタルサインを確認し、速やかに上級医に報告する。輸液負荷・輸血準備を並行して行い、再手術の可能性を念頭に置く。"
+  },
+  {
+    q: "イレウス管で保存的治療を行う場合、手術適応を検討する目安は？",
+    options: ["留置後12時間で改善なし", "留置後24時間で改善なし", "留置後48-72時間で改善なし", "留置後1週間で改善なし"],
+    answer: 2,
+    explanation: "癒着性イレウスに対するイレウス管留置後、48-72時間で改善がなければ手術適応を検討する。また、血性排液や腹膜刺激症状がある場合は絞扼を疑い、より早期に手術を検討する。"
+  },
+  {
+    q: "Blakeドレーンが組織に吸着しにくい理由は？",
+    options: ["シリコン素材だから", "チャンネル（溝）構造を持つため", "チューブ径が太いため", "陰圧が弱いため"],
+    answer: 1,
+    explanation: "Blakeドレーンはチューブ表面にチャンネル（溝）構造を持つ。丸い孔ではなく溝から排液するため、周囲組織がドレーン孔に吸着されにくい設計になっている。"
+  },
+  {
+    q: "低位前方切除術後に尿道カテーテルを数日留置する主な理由は？",
+    options: ["尿量モニタリングのため", "骨盤内操作による排尿障害リスクがあるため", "手術時間が長いため", "抗菌薬投与のルートとして"],
+    answer: 1,
+    explanation: "低位前方切除術では骨盤内で自律神経（骨盤神経叢）周囲を操作するため、一過性の排尿障害が生じうる。そのため、POD3-5程度まで尿道カテーテルを留置する。"
+  },
+  {
+    q: "PTBDの排液量が急激に減少した場合、最も疑うべきことは？",
+    options: ["黄疸の改善", "チューブの逸脱または閉塞", "肝機能の改善", "胆汁うっ滞の解消"],
+    answer: 1,
+    explanation: "PTBD排液量の急減は、チューブの逸脱（抜けかけ）や閉塞（胆泥・凝血塊）を最も疑う。黄疸の改善による排液量減少は緩やかに起こるのに対し、急激な変化はトラブルを示唆する。"
+  },
+  {
+    q: "ドレーン排液が「胆汁様（黄緑色）」であった場合、確認すべき検査は？",
+    options: ["排液中のクレアチニン", "排液中のアミラーゼ", "排液中のビリルビン", "排液中のアルブミン"],
+    answer: 2,
+    explanation: "黄緑色の排液は胆汁漏を疑う。排液中ビリルビン値を測定し、血清値と比較する。排液Bil > 血清Bilであれば胆汁漏と診断できる。"
+  },
+  {
+    q: "腎移植術後のドレーン排液でクレアチニンを測定する目的は？",
+    options: ["腎機能の評価", "尿漏の除外", "感染の評価", "拒絶反応の診断"],
+    answer: 1,
+    explanation: "腎移植後のドレーン排液中のクレアチニン値を測定し、血清値と比較する。排液Cre > 血清Creであれば尿漏（膀胱尿管吻合部からの漏れ）を疑う。"
+  },
+  {
+    q: "胸腔ドレーン移動時に「クランプしてはいけない」理由は？",
+    options: ["排液が逆流するため", "チューブが閉塞するため", "緊張性気胸のリスクがあるため", "チューブが抜けやすくなるため"],
+    answer: 2,
+    explanation: "エアリークがある状態でクランプすると、胸腔内に空気が貯留し緊張性気胸を引き起こす危険がある。移動時はウォーターシール（水封）にして、クランプしない。"
+  },
+  {
+    q: "尿道カテーテル関連尿路感染症（CAUTI）の最も効果的な予防策は？",
+    options: ["抗菌薬の予防投与", "不要になったら早期に抜去する", "カテーテルの定期交換", "膀胱洗浄の実施"],
+    answer: 1,
+    explanation: "CAUTIの最も効果的な予防策は、不要になったカテーテルの早期抜去である。留置日数が長いほど感染リスクが上昇する。抗菌薬予防投与やルーチンの膀胱洗浄は推奨されない。"
+  }
+];
+
+// ===== FUNCTIONS =====
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  if (window.innerWidth <= 768) toggleSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('active');
+}
+
+function toggleTheme() {
+  document.documentElement.toggleAttribute('data-theme');
+  if (document.documentElement.hasAttribute('data-theme')) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+}
+
+// Build Catalog
+function buildCatalog() {
+  const grid = document.getElementById('catalogGrid');
+  drains.forEach((d, i) => {
+    const tagHTML = d.tags.map(t => {
+      const labels = { closed: '閉鎖式', open: '開放式', active: '能動的', passive: '受動的' };
+      return `<span class="tag tag-${t}">${labels[t]}</span>`;
+    }).join('');
+    grid.innerHTML += `
+      <div class="drain-card" onclick="openDrainModal(${i})">
+        <div class="drain-card-header">
+          <h3>${d.name}</h3>
+          <div class="drain-en">${d.en}</div>
+        </div>
+        <div class="drain-card-body">
+          <div class="tags">${tagHTML}</div>
+          <div class="brief">${d.brief}</div>
+        </div>
+      </div>`;
+  });
+}
+
+function openDrainModal(idx) {
+  const d = drains[idx];
+  const tagHTML = d.tags.map(t => {
+    const labels = { closed: '閉鎖式', open: '開放式', active: '能動的', passive: '受動的' };
+    return `<span class="tag tag-${t}">${labels[t]}</span>`;
+  }).join('');
+
+  document.getElementById('modalContent').innerHTML = `
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <div class="modal-header">
+      <h2>${d.name}</h2>
+      <div class="drain-en">${d.en}</div>
+      <div style="margin-top:10px;">${tagHTML}</div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <div class="modal-tab active" onclick="switchTab(this, 'tab-indication-${idx}')">適応</div>
+        <div class="modal-tab" onclick="switchTab(this, 'tab-drainage-${idx}')">排液</div>
+        <div class="modal-tab" onclick="switchTab(this, 'tab-mgmt-${idx}')">管理</div>
+        <div class="modal-tab" onclick="switchTab(this, 'tab-removal-${idx}')">抜去</div>
+      </div>
+
+      <div class="tab-content active" id="tab-indication-${idx}">
+        <div class="detail-section">
+          <h4>主な適応</h4>
+          <ul>${d.indication.map(i => `<li>${i}</li>`).join('')}</ul>
+        </div>
+        <div class="detail-section">
+          <h4>固定方法</h4>
+          <p style="font-size:0.9rem; line-height:1.6;">${d.fixation}</p>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-drainage-${idx}">
+        <div class="detail-section">
+          <div class="alert alert-normal"><span>&#9989;</span><div><strong>正常所見:</strong> ${d.normal}</div></div>
+        </div>
+        <div class="detail-section">
+          <h4>異常所見</h4>
+          ${d.abnormal.map(a => `<div class="alert alert-warning"><span>&#9888;</span><div>${a}</div></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-mgmt-${idx}">
+        <div class="detail-section">
+          <h4>管理のポイント</h4>
+          <ul>${d.management.map(m => `<li>${m}</li>`).join('')}</ul>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-removal-${idx}">
+        <div class="detail-section">
+          <h4>抜去基準</h4>
+          <ul>${d.removal.map(r => `<li>${r}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+function switchTab(el, tabId) {
+  const modal = el.closest('.modal-body');
+  modal.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  modal.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Build Surgery Map
+function buildSurgeryMap() {
+  const list = document.getElementById('surgeryList');
+  surgeries.forEach((s, i) => {
+    const drainsHTML = s.drains.map(d => `
+      <div class="drain-placement">
+        <div class="dp-name">${d.name}</div>
+        <div class="dp-detail">${d.detail}</div>
+      </div>`).join('');
+
+    list.innerHTML += `
+      <div class="surgery-card">
+        <div class="surgery-header" onclick="toggleSurgery(this)">
+          <h3>${s.name}</h3>
+          <span class="toggle">&#9660;</span>
+        </div>
+        <div class="surgery-body">
+          ${drainsHTML}
+        </div>
+      </div>`;
+  });
+}
+
+function toggleSurgery(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+// Build Quiz
+let quizAnswered = 0;
+let quizCorrect = 0;
+
+function buildQuiz() {
+  const container = document.getElementById('quizContainer');
+  quizData.forEach((q, i) => {
+    const optionsHTML = q.options.map((opt, j) => `
+      <div class="quiz-option" data-q="${i}" data-opt="${j}" onclick="answerQuiz(${i}, ${j})">${String.fromCharCode(65+j)}. ${opt}</div>
+    `).join('');
+
+    container.innerHTML += `
+      <div class="quiz-card" id="quiz-${i}">
+        <div class="q-num">Q${i+1} / ${quizData.length}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="quiz-options">${optionsHTML}</div>
+        <div class="quiz-explanation" id="exp-${i}">${q.explanation}</div>
+      </div>`;
+  });
+}
+
+function answerQuiz(qIdx, optIdx) {
+  const card = document.getElementById(`quiz-${qIdx}`);
+  if (card.classList.contains('answered')) return;
+  card.classList.add('answered');
+
+  const options = card.querySelectorAll('.quiz-option');
+  options.forEach(o => o.classList.add('disabled'));
+
+  const correct = quizData[qIdx].answer;
+  options[correct].classList.add('correct');
+  if (optIdx !== correct) {
+    options[optIdx].classList.add('incorrect');
+  } else {
+    quizCorrect++;
+  }
+
+  document.getElementById(`exp-${qIdx}`).style.display = 'block';
+  quizAnswered++;
+
+  if (quizAnswered === quizData.length) {
+    setTimeout(() => {
+      document.getElementById('quizResult').style.display = 'block';
+      document.getElementById('scoreNum').textContent = `${quizCorrect} / ${quizData.length}`;
+      const pct = Math.round(quizCorrect / quizData.length * 100);
+      let msg = '';
+      if (pct >= 90) msg = '素晴らしい！ドレーンマスターです。';
+      else if (pct >= 70) msg = '良い理解度です。間違えた問題を復習しましょう。';
+      else if (pct >= 50) msg = 'もう少し！各セクションを見直してから再挑戦を。';
+      else msg = '基礎知識からしっかり復習しましょう。';
+      document.getElementById('scoreMsg').textContent = msg;
+    }, 500);
+  }
+}
+
+function resetQuiz() {
+  quizAnswered = 0;
+  quizCorrect = 0;
+  document.getElementById('quizContainer').innerHTML = '';
+  document.getElementById('quizResult').style.display = 'none';
+  buildQuiz();
+}
+
+// ESC key to close modal
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Init
+buildCatalog();
+buildSurgeryMap();
+buildQuiz();
+</script>
+</body>
+</html>
